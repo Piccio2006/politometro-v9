@@ -31,7 +31,7 @@ export function cholesky(A) {
   }
   return L;
 }
-function cholSolve(L, b) {
+export function cholSolve(L, b) {
   const n = L.length, y = new Float64Array(n), x = new Float64Array(n);
   for (let i = 0; i < n; i++) { let s = b[i]; for (let k = 0; k < i; k++) s -= L[i][k] * y[k]; y[i] = s / L[i][i]; }
   for (let i = n - 1; i >= 0; i--) { let s = y[i]; for (let k = i + 1; k < n; k++) s -= L[k][i] * x[k]; x[i] = s / L[i][i]; }
@@ -42,34 +42,35 @@ export function inverse(A) {
   for (let j = 0; j < n; j++) { const e = new Float64Array(n); e[j] = 1; const x = cholSolve(L, e); for (let i = 0; i < n; i++) R[i][j] = x[i]; }
   return R;
 }
-const logdet = (L) => 2 * L.reduce((s, r, i) => s + Math.log(r[i]), 0);
+export const logdet = (L) => 2 * L.reduce((s, r, i) => s + Math.log(r[i]), 0);
 const sig = (x) => 1 / (1 + Math.exp(-x));
 
 // ---------- item ----------
 /** Vettore dei pesi: asse principale, eventuale secondario, acquiescenza (sempre positiva). */
-export function loadings(item) {
+export function loadings(item, m = null) {
+  const ka = m ? m.ka : 1;
   const v = new Float64Array(D);
-  v[item.axis] = item.key * item.a;
-  if (item.sec) for (const [ax, w] of item.sec) v[ax] += w;
+  v[item.axis] = item.key * item.a * ka;
+  if (item.sec) for (const [ax, w] of item.sec) v[ax] += w * ka;
   v[K] = 1;
   return v;
 }
 /** Probabilità delle 5 risposte dato il predittore lineare, più punteggio e informazione di Fisher. */
-export function categoryStats(eta, cat) {
+export function categoryStats(eta, cat, kt = 1, lapse = 0) {
   const P = [1], dP = [0];
-  for (const t of THRESHOLDS) { const p = sig(eta - t); P.push(p); dP.push(p * (1 - p)); }
+  for (const t of THRESHOLDS) { const p = sig(eta - kt * t); P.push(p); dP.push(p * (1 - p)); }
   P.push(0); dP.push(0);
   let info = 0, score = 0, prob = 0;
   for (let k = 0; k < 5; k++) {
-    const p = Math.max(P[k] - P[k + 1], 1e-9), d = dP[k] - dP[k + 1];
+    const p = Math.max((1 - lapse) * (P[k] - P[k + 1]) + lapse / 5, 1e-9), d = (1 - lapse) * (dP[k] - dP[k + 1]);
     info += d * d / p;
     if (k === cat) { score = d / p; prob = p; }
   }
   return { info, score, prob };
 }
-const offset = (item) => -item.key * item.a * (item.b || 0);
-export function linear(item, theta, load = loadings(item)) {
-  let e = offset(item);
+const offset = (item, m) => -item.key * item.a * (m ? m.ka : 1) * ((item.b || 0) + (m ? m.db : 0));
+export function linear(item, theta, load = loadings(item), m = null) {
+  let e = offset(item, m);
   for (let i = 0; i < D; i++) e += load[i] * theta[i];
   return e;
 }
@@ -91,20 +92,21 @@ export function priorPrecision(corr) {
  * answers: [{item, value 1..5}] ("non so" non va passato: non porta informazione).
  * Restituisce media e covarianza a posteriori.
  */
-export function estimate(answers, prior) {
-  const rows = answers.map((r) => ({ ...r, load: loadings(r.item) }));
+export function estimate(answers, prior, par = null) {
+  const kt = par ? par.kt : 1, lapse = par ? par.lapse : 0;
+  const rows = answers.map((r) => { const m = par ? par.item(r.item.id) : null; return { ...r, m, load: loadings(r.item, m) }; });
   let th = new Float64Array(D);
   const objective = (t) => {
     let f = 0;
     for (let i = 0; i < D; i++) for (let j = 0; j < D; j++) f -= 0.5 * t[i] * prior[i][j] * t[j];
-    for (const r of rows) f += Math.log(categoryStats(linear(r.item, t, r.load), r.value - 1).prob);
+    for (const r of rows) f += Math.log(categoryStats(linear(r.item, t, r.load, r.m), r.value - 1, kt, lapse).prob);
     return f;
   };
   const build = (t) => {
     const H = prior.map((r) => Float64Array.from(r)), g = new Float64Array(D);
     for (let i = 0; i < D; i++) for (let j = 0; j < D; j++) g[i] -= prior[i][j] * t[j];
     for (const r of rows) {
-      const { info, score } = categoryStats(linear(r.item, t, r.load), r.value - 1);
+      const { info, score } = categoryStats(linear(r.item, t, r.load, r.m), r.value - 1, kt, lapse);
       for (let i = 0; i < D; i++) if (r.load[i]) {
         g[i] += score * r.load[i];
         for (let j = 0; j < D; j++) H[i][j] += info * r.load[i] * r.load[j];

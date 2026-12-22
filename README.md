@@ -22,3 +22,10 @@ Quando sarà fissata la data del voto, scriverla in `dataVoto` nello stesso file
 ## Licenze dei dati
 `data/sondaggi.json` deriva da Wikipedia ed è CC BY-SA 4.0. Posizioni dei partiti: elaborazione da Chapel Hill Expert Survey 2024.
 ITANES 2022 è utilizzabile solo senza scopo di lucro: nessun parametro del test ne deriva.
+
+## Motore 9.1 e validazione
+- `js/engine.js`: modello di base (9.0). `js/ensemble.js`: media di 60 versioni, pesi per partito e tema (9.1).
+- `docs/protocollo-9.1.md`: scelte e regole fissate prima dei risultati.
+- Simulazioni: `node scripts/validazione.mjs incerto|ostile|numerico [persone] [seme]`, riassunto con `scripts/riassunto_simulazione.py`.
+- Elettori reali: `node scripts/verifica_itanes.mjs pre.tab docs/verifica-9.1.json` (i dati ITANES non sono nel repository e sono solo per uso non profit).
+- `python3 scripts/pagine.py` rigenera la pagina Metodo con i numeri di `docs/`.

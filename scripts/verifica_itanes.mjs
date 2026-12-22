@@ -6,7 +6,8 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import * as E from '../js/engine.js';
-import { PARTIES, PRIOR_CORR } from '../js/parties.js';
+import { Ensemble, rng } from '../js/ensemble.js';
+import { PARTIES, PRIOR_CORR, SALIENCE } from '../js/parties.js';
 const [head, ...rows] = readFileSync(process.argv[2], 'latin1').trim().split('\n').map((l) => l.replace(/\r/g, '').split('\t').map((x) => x.replace(/"/g, '')));
 const col = Object.fromEntries(head.map((h, i) => [h, i]));
 const [IMM, EUR, IST] = [3, 4, 7];
@@ -52,20 +53,36 @@ for (const r of rows) {
   if (ans.length >= 12) data.push({ vote, ans }); // solo chi ha ricevuto il questionario completo
 }
 const ids = P.map((p) => p.id), n = data.length, share = Object.fromEntries(ids.map((i) => [i, data.filter((d) => d.vote === i).length / n]));
-const BL = { FdI: 'cdx', Lega: 'cdx', FI: 'cdx' };
-function score(name, f, isProb) {
-  let t1 = 0, t3 = 0, bl = 0, ll = 0, conf = 0; const rec = Object.fromEntries(ids.map((i) => [i, 0])), bins = Array.from({ length: 5 }, () => [0, 0, 0]);
-  for (const d of data) {
-    const r = f(d); const ok = r[0].id === d.vote;
-    if (ok) { t1++; rec[d.vote]++; } if (r.slice(0, 3).some((x) => x.id === d.vote)) t3++;
-    if ((BL[r[0].id] || 'no') === (BL[d.vote] || 'no')) bl++;
-    if (isProb) { ll -= Math.log(Math.max(1e-9, r.find((x) => x.id === d.vote).prob)); conf += r[0].prob; const b = bins[Math.min(4, Math.floor(r[0].prob * 5))]; b[0]++; b[1] += r[0].prob; b[2] += ok; }
-  }
-  const o = { nome: name, primo: t1 / n, primi3: t3 / n, bilanciata: ids.reduce((s, i) => s + rec[i] / (share[i] * n), 0) / ids.length, area: bl / n };
-  if (isProb) Object.assign(o, { logloss: ll / n, fiducia: conf / n, calibrazione: bins.filter((b) => b[0] > 20).map((b) => ({ n: b[0], detta: +(b[1] / b[0]).toFixed(3), reale: +(b[2] / b[0]).toFixed(3) })) });
-  return o;
-}
-const v9 = (w) => (d) => E.partyProbabilities(E.estimate(d.ans, prior), prior, P, { weights: w });
-const out = { n, quote: share, risultati: [score('V8', (d) => v8(d.ans)), score('V9', v9(null), true), score('V9 + sondaggi', v9(polls), true)] };
-console.log(JSON.stringify(out, null, 1));
+const BL = { FdI: 'cdx', Lega: 'cdx', FI: 'cdx' }, area = (i) => BL[i] || 'no';
+const X = new Ensemble(P.map((p) => (p.id === 'AzIV' ? { ...p, fonte: 'CHES', sal: SALIENCE.A } : p)), PRIOR_CORR), r = rng(2022);
+const v90 = (w) => (d) => E.partyProbabilities(E.estimate(d.ans, prior), prior, P, { weights: w }), v91 = (w) => (d) => X.run(d.ans, { weights: w }).rank;
+// Riferimenti semplici: media delle risposte per tema e distanza dal partito
+const near = (norm) => (d) => { const t = [IMM, EUR, IST].map((a) => { const v = d.ans.filter((x) => x.item.axis === a).map((x) => x.item.key * (x.value - 3) / 2); return v.length ? v.reduce((p, q) => p + q) / v.length : 0; }); return P.map((p) => ({ id: p.id, prob: -norm([IMM, EUR, IST].map((a, i) => t[i] - p.pos[a] / 2)) })).sort((a, b) => b.prob - a.prob); };
+const top = ids.slice().sort((a, b) => share[b] - share[a]);
+const METHODS = {
+  'Caso': [() => ids.map((id) => [r(), id]).sort((a, b) => a[0] - b[0]).map(([, id]) => ({ id, prob: 1 / 8 })), true], 'Sempre il più votato': [() => top.map((id) => ({ id, prob: 0 })), false],
+  'Distanza euclidea': [near((v) => Math.hypot(...v)), false], 'Distanza a blocchi': [near((v) => v.reduce((s, x) => s + Math.abs(x), 0)), false],
+  'V8': [(d) => v8(d.ans), false], '9.0': [v90(null), true], '9.1': [v91(null), true], '9.0 + sondaggi': [v90(polls), true], '9.1 + sondaggi': [v91(polls), true],
+};
+const wq = data.map((d) => 1 / (share[d.vote] * 8)); // partiti ripesati in parti uguali
+const rows1 = {};
+for (const [name, [f, isP]] of Object.entries(METHODS)) rows1[name] = { isP, r: data.map((d) => { const k = f(d), pv = k.find((x) => x.id === d.vote).prob; return { ok: +(k[0].id === d.vote), ok3: +k.slice(0, 3).some((x) => x.id === d.vote), ar: +(area(k[0].id) === area(d.vote)), ll: -Math.log(Math.max(1e-9, pv)), br: k.reduce((s, x) => s + (x.prob - (x.id === d.vote)) ** 2, 0), top: k[0].prob, first: k[0].first, id: k[0].id }; }) };
+const ece = (R, I, w) => { const b = {}; let W = 0; for (const i of I) { const x = R[i], k = Math.min(9, Math.floor(x.top * 10)), u = w ? wq[i] : 1; b[k] = (b[k] || 0) + u * (x.top - x.ok); W += u; } return Object.values(b).reduce((s, v) => s + Math.abs(v), 0) / W; };
+const mean1 = (R, I, k, w) => { let s = 0, W = 0; for (const i of I) { const u = w ? wq[i] : 1; s += u * R[i][k]; W += u; } return s / W; };
+const all = data.map((_, i) => i), boots = Array.from({ length: 2000 }, () => all.map(() => Math.floor(r() * n)));
+const ci = (g) => { const v = boots.map(g).sort((a, b) => a - b); return [g(all), v[49], v[1949]].map((x) => +x.toFixed(4)); };
+const METR = { primo: (R) => (I) => mean1(R, I, 'ok'), primi3: (R) => (I) => mean1(R, I, 'ok3'), bilanciata: (R) => (I) => mean1(R, I, 'ok', true), area: (R) => (I) => mean1(R, I, 'ar') };
+const PMETR = { logloss: (R) => (I) => mean1(R, I, 'll'), brier: (R) => (I) => mean1(R, I, 'br'), ece: (R) => (I) => ece(R, I), logloss_pari: (R) => (I) => mean1(R, I, 'll', true), ece_pari: (R) => (I) => ece(R, I, true) };
+const risultati = Object.entries(rows1).map(([nome, { isP, r: R }]) => ({ nome, ...Object.fromEntries(Object.entries({ ...METR, ...(isP ? PMETR : {}) }).map(([k, g]) => [k, ci(g(R))])) }));
+// McNemar con correzione di continuità, poi Holm
+const erfc = (x) => { const t = 1 / (1 + 0.3275911 * x); return t * (0.254829592 + t * (-0.284496736 + t * (1.421413741 + t * (-1.453152027 + t * 1.061405429)))) * Math.exp(-x * x); };
+const mc = (a, b, k) => { let p = 0, q = 0; rows1[a].r.forEach((x, i) => { const y = rows1[b].r[i]; if (x[k] && !y[k]) p++; if (!x[k] && y[k]) q++; }); const c = Math.max(0, Math.abs(p - q) - 1) ** 2 / Math.max(1, p + q); return { confronto: `${a} contro ${b}`, misura: k, solo_a: p, solo_b: q, p: erfc(Math.sqrt(c / 2)) }; };
+const test = [['9.1', '9.0', 'ok'], ['9.1', '9.0', 'ok3'], ['9.1', 'V8', 'ok'], ['9.1', 'V8', 'ok3'], ['9.1', 'Distanza euclidea', 'ok'], ['9.1', 'Distanza euclidea', 'ok3'], ['9.1', 'Distanza a blocchi', 'ok'], ['9.1', 'Distanza a blocchi', 'ok3'], ['9.1 + sondaggi', '9.0 + sondaggi', 'ok'], ['9.1 + sondaggi', '9.0 + sondaggi', 'ok3']].map((x) => mc(...x)).sort((a, b) => a.p - b.p);
+let mx = 0; test.forEach((t, i) => { mx = Math.max(mx, Math.min(1, t.p * (test.length - i))); t.p_holm = +mx.toFixed(4); t.p = +t.p.toFixed(5); });
+const diff = (a, b, k, w) => ci((I) => mean1(rows1[a].r, I, k, w) - mean1(rows1[b].r, I, k, w));
+const calib = (R) => { const b = {}; R.forEach((x) => { const k = Math.min(9, Math.floor(x.top * 10)); (b[k] ||= []).push(x); }); return Object.values(b).filter((v) => v.length > 20).map((v) => ({ n: v.length, detta: +(v.reduce((s, x) => s + x.top, 0) / v.length).toFixed(3), reale: +(v.reduce((s, x) => s + x.ok, 0) / v.length).toFixed(3) })); };
+const stab = [[0, .6], [.6, .9], [.9, 1.01]].map(([lo, hi]) => { const v = rows1['9.1'].r.filter((x) => x.first >= lo && x.first < hi); return { da: lo, n: v.length, primo: +(v.reduce((s, x) => s + x.ok, 0) / v.length).toFixed(3) }; });
+const perParty = Object.fromEntries(ids.map((id) => [id, Object.fromEntries(['9.0', '9.1', '9.1 + sondaggi'].map((k) => { const I = all.filter((i) => data[i].vote === id); return [k, +mean1(rows1[k].r, I, 'ok').toFixed(3)]; }))]));
+const out = { n, quote: share, risultati, test, diff: { logloss_91_90: diff('9.1', '9.0', 'll'), logloss_sondaggi: diff('9.1 + sondaggi', '9.0 + sondaggi', 'll'), primo_91_90: diff('9.1', '9.0', 'ok') }, calibrazione: { '9.0': calib(rows1['9.0'].r), '9.1': calib(rows1['9.1'].r), '9.1 + sondaggi': calib(rows1['9.1 + sondaggi'].r) }, stabilita: stab, per_partito: perParty };
+console.log(risultati.map((x) => `${x.nome}: ` + Object.entries(x).slice(1).map(([k, v]) => `${k} ${v[0].toFixed(3)} [${v[1].toFixed(3)};${v[2].toFixed(3)}]`).join(' ')).join('\n')); console.log(JSON.stringify({ test, diff: out.diff, c: out.calibrazione, stab, perParty }, null, 0));
 if (process.argv[3]) writeFileSync(process.argv[3], JSON.stringify(out, null, 1));

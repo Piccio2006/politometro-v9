@@ -1,10 +1,11 @@
 import * as E from './engine.js';
+import { Ensemble } from './ensemble.js';
 import { QUESTIONS } from './questions.js';
-import { PARTIES, PRIOR_CORR, AXIS_INFO, FAMILIES, FIGURES } from './parties.js';
+import { PARTIES, PRIOR_CORR, SALIENCE, AXIS_INFO, FAMILIES, FIGURES } from './parties.js';
 import { CONFIG } from './config.js';
 import { $, esc, it, croce } from './ui.js';
 
-const KEY = 'politometro9', prior = E.priorPrecision(PRIOR_CORR), byId = new Map(QUESTIONS.map((q) => [q.id, q]));
+const KEY = 'politometro9', prior = E.priorPrecision(PRIOR_CORR), X = new Ensemble(PARTIES, PRIOR_CORR), byId = new Map(QUESTIONS.map((q) => [q.id, q]));
 const LAB = ['Per niente d’accordo', 'Poco d’accordo', 'Né sì né no', 'Abbastanza d’accordo', 'Del tutto d’accordo'];
 const fresh = () => ({ target: 28, log: [], focus: [], polls: false, party: null, code: null });
 let S = fresh(), current = null, polls = null;
@@ -48,17 +49,18 @@ const pName = (id) => PARTIES.find((p) => p.id === id).name;
 const low = (s) => s[0].toLowerCase() + s.slice(1);
 const COAL = { csx: 'Centrosinistra', cdx: 'Centrodestra', fn: 'Futuro Nazionale', centro: 'Centro autonomo' };
 function compute() {
-  const ans = answers(), post = E.estimate(ans, prior), focus = S.focus;
+  const ans = answers(), focus = S.focus;
   const w = S.polls && polls ? Object.fromEntries(PARTIES.map((p) => [p.id, polls[p.id] || 0.8])) : null;
-  return { ans, post, focus, axes: E.axisResults(post), rank: E.partyProbabilities(post, prior, PARTIES, { weights: w, focus }) };
+  const post = X.run(ans, { weights: w, focus });
+  return { ans, post, focus, w, axes: E.axisResults(post), rank: post.rank };
 }
 function results() {
   view('esito');
-  const R = compute(), [a, b, c] = R.rank, thin = R.ans.length < 10;
-  $('#titolo').textContent = thin ? 'Servono più risposte' : a.prob > .45 && a.prob > 2 * b.prob ? `Il più vicino a te è ${pName(a.id)}` : a.prob > 1.4 * b.prob ? `${pName(a.id)}, ma non da solo` : `Sei tra ${pName(a.id)} e ${pName(b.id)}`;
+  const R = compute(), [a, b, c] = R.rank, thin = R.ans.length < 10, clear = a.prob > 1.2 * b.prob && a.first >= .8;
+  $('#titolo').textContent = thin ? 'Servono più risposte' : a.prob > .35 && a.prob > 2 * b.prob ? `Il più vicino a te è ${pName(a.id)}` : clear ? `${pName(a.id)}, ma non da solo` : `Sei tra ${pName(a.id)} e ${pName(b.id)}`;
   const strong = R.axes.map((x, i) => ({ ...x, i })).filter((x) => Math.sign(x.lo) === Math.sign(x.hi)).sort((x, y) => Math.abs(y.value) - Math.abs(x.value)).slice(0, 2);
   $('#sintesi').textContent = thin ? `Hai dato ${R.ans.length} risposte utili. Ne bastano 10 per una prima stima.` :
-    (strong.length ? `Hai le idee più nette su: ${strong.map((x) => `${AXIS_INFO[x.i].name} (${low(AXIS_INFO[x.i][x.value < 0 ? 'neg' : 'pos'])})`).join(' e ')}. ` : 'Non hai posizioni nette su nessun tema: sei vicino al centro o hai idee miste. ') + (a.prob > 1.4 * b.prob ? `Subito dopo: ${pName(b.id)} e ${pName(c.id)}.` : `Subito dopo: ${pName(c.id)}.`);
+    (strong.length ? `Hai le idee più nette su: ${strong.map((x) => `${AXIS_INFO[x.i].name} (${low(AXIS_INFO[x.i][x.value < 0 ? 'neg' : 'pos'])})`).join(' e ')}. ` : 'Su nessun tema la stima supera il margine: sei vicino al centro o hai idee miste. ') + (clear || (a.prob > .35 && a.prob > 2 * b.prob) ? `Subito dopo: ${pName(b.id)} e ${pName(c.id)}.` : `Subito dopo: ${pName(c.id)}.`);
   const coh = E.coherence(R.ans, R.post), warn = [];
   if (coh > 1.9) warn.push('Alcune risposte vanno in direzioni opposte fra loro: prendi il risultato con più cautela.');
   if (Math.abs(R.post.mean[E.K]) > .9) warn.push(`Tendi a ${R.post.mean[E.K] > 0 ? 'dire di sì' : 'dire di no'} più della media: ne abbiamo tenuto conto.`);
@@ -74,7 +76,7 @@ function results() {
     const X = (v) => (v + 100) / 2, P = X(E.toScale(E.PARTY_SHRINK * sel.pos[i])), info = AXIS_INFO[i], pole = info[x.value < 0 ? 'neg' : 'pos'], side = Math.sign(x.lo) === Math.sign(x.hi) ? pole : Math.abs(R.post.mean[i]) > .7 * x.sd ? `Tende a: ${low(pole)}` : 'Al centro o incerto';
     return `<li><h3>${info.name} <span>${side}</span></h3><div class="asse" role="img" aria-label="${info.name}: ${Math.round(x.value)} su una scala da -100 (${info.neg}) a +100 (${info.pos}), margine da ${Math.round(x.lo)} a ${Math.round(x.hi)}"><s style="left:${X(x.lo)}%;width:${X(x.hi) - X(x.lo)}%"></s><b style="left:${P}%;background:${sel.color}" title="${esc(sel.name)}"></b><svg style="left:${X(x.value)}%" viewBox="0 0 24 24">${croce(12, 12, 7, 'var(--matita)', 4)}</svg></div><p><span>${info.neg}</span><span>${info.pos}</span></p></li>`;
   }).join('');
-  map(R); why(R, sel); similar(R);
+  map(R); why(R, sel); similar(R); how(R, sel);
   const left = QUESTIONS.length - S.log.length;
   $('#altre').hidden = left <= 0; $('#altre').textContent = `Rispondi ad altre ${Math.min(12, left)} domande`;
   $('#dona').hidden = !CONFIG.raccolta || thin;
@@ -99,6 +101,18 @@ function why(R, p) {
   $('#perche-t').textContent = `Tu e ${p.name}`;
   $('#perche').innerHTML = `<div><h3>Dove andate d’accordo</h3><ul>${yes.map(li).join('') || '<li>Nessun accordo netto nelle domande che hai visto.</li>'}</ul></div><div><h3>Dove siete lontani</h3><ul>${no.map(li).join('') || '<li>Nessun disaccordo netto nelle domande che hai visto.</li>'}</ul></div>`;
   $('#nota-p').textContent = p.note ? `${p.name}: ${p.note}` : p.fonte === 'redazione' ? `${p.name} non è nell’indagine CHES 2024: la posizione è una nostra codifica, con un margine più largo.` : '';
+}
+/** Il calcolo in chiaro: stabilità, peso dei temi, risposte decisive. */
+function how(R, p) {
+  const a = R.rank.reduce((m, x) => (x.first > m.first ? x : m)), n = Math.round(a.first * 60), rel = X.reliability(R.post), sal = SALIENCE[p.id];
+  $('#stabile').textContent = `Abbiamo rifatto il calcolo con 60 versioni del modello, cambiando i pesi che non conosciamo con certezza. ${n === 60 ? `In tutte e 60 al primo posto c’è ${pName(a.id)}.` : `In ${n} su 60 al primo posto c’è ${pName(a.id)}.`} Questo dice quanto è solido il calcolo, non per chi voterai.`;
+  $('#pesi').innerHTML = `<thead><tr><th>Tema</th><th>Risposte</th><th>Incertezza tolta</th><th>Peso per ${esc(p.id)}</th></tr></thead><tbody>${AXIS_INFO.map((x, i) => `<tr><td>${x.name}</td><td>${R.ans.filter((r) => r.item.axis === i).length}</td><td>${Math.round(rel[i] * 100)}%</td><td>${sal && sal[i] != null ? it(sal[i]) : '–'}</td></tr>`).join('')}</tbody>`;
+  const box = $('#decisive'), fill = () => {
+    if (!box.open || R.ans.length < 2) return;
+    $('#decisive-t').textContent = `Quanto cambiano i punti di ${p.name} se togliamo una sola risposta.`;
+    $('#decisive ul').innerHTML = X.influence(R.ans, p.id, { weights: R.w, focus: R.focus }).slice(0, 6).map((x) => `<li>${esc(x.item.text)}<small>Tu: ${LAB[x.value - 1].toLowerCase()}. ${Math.abs(x.delta) < .0005 ? 'Nessun effetto' : `${x.delta > 0 ? 'Aggiunge' : 'Toglie'} ${it(Math.abs(x.delta) * 100)} punti`}</small></li>`).join('');
+  };
+  box.ontoggle = fill; fill();
 }
 function similar(R) {
   const top = (list, n) => list.map((x) => ({ n: x.name, c: E.closeness(R.post.mean, x.pos.map((v) => (v == null ? null : v * E.PARTY_SHRINK))) })).sort((m, n2) => n2.c - m.c).slice(0, n);

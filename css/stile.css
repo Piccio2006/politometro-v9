@@ -36,7 +36,9 @@ select{min-height:46px;padding:6px 10px;border:2px solid var(--ink);border-radiu
 #mappa svg{width:100%;display:block}#mappa text{fill:var(--ink);font-size:15px;font-weight:600}#mappa .et text{fill:var(--soft);font-weight:500;font-size:14px}
 .elenco,.due ul{list-style:none;margin:10px 0 0;padding:0}.due ul li{padding:12px 0;border-top:1px solid var(--linea)}.due ul small{display:block}
 #dona form{display:grid;gap:16px;justify-items:start}output{overflow-wrap:anywhere}
+summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center;gap:8px;text-decoration:underline;text-underline-offset:3px}.elenco li{padding:12px 0;border-top:1px solid var(--linea)}.elenco small{display:block}#pesi{max-width:760px}
 /* pagine di testo */
+.passi{padding-left:1.3em;display:grid;gap:10px}.formula{background:var(--fascia);border-radius:4px;padding:14px 18px;font:16px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}.prova text{font-size:17px;fill:var(--ink)}.prova .n{fill:var(--soft);font-size:16px}
 .testo{display:grid;gap:18px}.testo h2{margin-top:26px}.testo>*{max-width:760px}.testo li{margin:6px 0}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:15px}th,td{padding:9px 8px;text-align:right;border-bottom:1px solid var(--linea)}th:first-child,td:first-child{text-align:left}thead th{font-weight:700;vertical-align:bottom}.scorre{overflow-x:auto}.scorre th:first-child,.scorre td:first-child{position:sticky;left:0;z-index:1;background:var(--carta)}.rosa .scorre th:first-child,.rosa .scorre td:first-child{background:var(--rosa)}
 /* sondaggi */

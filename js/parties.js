@@ -27,6 +27,19 @@ export const PARTIES = [
   p('PLD', 'Partito Liberaldemocratico', '#7a4fb5', 'centro', 'redazione', [1.10, -0.90, -0.40, -0.30, -1.50, 0.30, 1.40, -1.20], R),
 ];
 
+/** Importanza dei temi per ogni partito, 0-10, media dei giudizi CHES 2024. null = non misurata.
+ *  Ordine e potere usa l'importanza di GAL-TAN. Difesa ed esteri non ha una misura. */
+export const SALIENCE = {
+  FdI: [6.27, 8.00, 8.00, 9.07, 6.40, 3.67, null, 7.17],
+  PD: [7.60, 7.40, 7.40, 6.13, 7.87, 6.93, null, 2.67],
+  M5S: [7.80, 4.57, 4.57, 4.04, 5.13, 6.73, null, 7.50],
+  Lega: [6.40, 8.20, 8.20, 9.67, 7.87, 4.27, null, 7.67],
+  FI: [7.17, 5.33, 5.33, 6.50, 7.50, 3.13, null, 3.00],
+  AVS: [7.35, 6.87, 6.87, 6.46, 6.19, 8.75, null, 3.25],
+  A: [6.29, 4.71, 4.71, 4.46, 8.38, 4.71, null, 1.60],
+  '+E': [5.57, 6.93, 6.93, 5.54, 9.40, 6.13, null, 1.00],
+};
+
 /** Correlazioni a priori fra assi: metà di quelle fra i 279 partiti europei CHES 2024
  *  (gli elettori sono molto meno coerenti dei partiti). EST impostato a mano. */
 export const PRIOR_CORR = [

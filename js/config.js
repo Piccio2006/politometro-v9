@@ -1,5 +1,5 @@
 export const CONFIG = {
-  versione: '9.0',
+  versione: '9.0', // versione delle domande (il motore è 9.1): il database accetta solo questa
   consenso: '2026-12-22',
   supabaseUrl: 'https://wsnwafojfybjnothxqai.supabase.co',
   supabaseKey: 'sb_publishable_rL21-mvqGkaCGJ4QOD3Gcg_3a_cq_WY', // chiave pubblica: può solo salvare o cancellare con codice
