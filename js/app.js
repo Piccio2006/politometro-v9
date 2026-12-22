@@ -5,7 +5,7 @@ import { PARTIES, PRIOR_CORR, SALIENCE, AXIS_INFO } from './parties.js';
 import { IDEOLOGIE, PERSONAGGI, ESTERI, vicini } from './atlante.js';
 import { mappa3d } from './mappa3d.js';
 import { CONFIG } from './config.js';
-import { $, esc, it, croce } from './ui.js';
+import { $, esc, it, croce, foto } from './ui.js';
 
 const KEY = 'politometro9', prior = E.priorPrecision(PRIOR_CORR), X = new Ensemble(PARTIES, PRIOR_CORR), byId = new Map(QUESTIONS.map((q) => [q.id, q]));
 const LAB = ['Per niente d’accordo', 'Poco d’accordo', 'Né sì né no', 'Abbastanza d’accordo', 'Del tutto d’accordo'];
@@ -119,7 +119,7 @@ function how(R, p) {
 let tre = null;
 function similar(R) {
   for (const [t, L] of [['ideologia', IDEOLOGIE], ['personaggio', PERSONAGGI], ['estero', ESTERI]]) {
-    const v = vicini(R.post.mean, L, R.focus), far = v.at(-1), li = ({ x, v: n }) => `<li><b>${esc(x.name)}${t === 'estero' ? ` <span>${esc(x.gruppo)}</span>` : ''}</b><em>${n}</em>${t === 'estero' ? '' : `<small>${esc(x.info)}</small>`}</li>`;
+    const v = vicini(R.post.mean, L, R.focus), far = v.at(-1), li = ({ x, v: n }) => `<li${t === 'personaggio' ? ' class="con"' : ''}>${foto(x, 64)}<b>${esc(x.name)}${t === 'estero' ? ` <span>${esc(x.gruppo)}</span>` : ''}</b><em>${n}</em>${t === 'estero' ? '' : `<small>${esc(x.info)}</small>`}</li>`;
     $('#v-' + t).innerHTML = v.slice(0, 5).map(li).join('') + `<li class="opposto"><b><span>Il più lontano:</span> ${esc(far.x.name)}${t === 'estero' ? ` <span>${esc(far.x.gruppo)}</span>` : ''}</b><em>${far.v}</em></li>`;
   }
   if (tre) tre.utente(R.post); else tre = mappa3d($('#tre-d'), R.post);

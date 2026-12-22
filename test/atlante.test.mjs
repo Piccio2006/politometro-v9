@@ -12,3 +12,7 @@ test('chi sta esattamente su una voce la trova al primo posto', () => {
 test('dittatori e regimi non vengono mai proposti', () => {
   for (const x of [...IDEOLOGIE, ...PERSONAGGI].filter((y) => SOLO_STUDIO.has(y.gruppo))) for (const L of [IDEOLOGIE, PERSONAGGI]) assert.ok(vicini(x.pos.map((p) => (p ?? 0) * PARTY_SHRINK), L).every((r) => !SOLO_STUDIO.has(r.x.gruppo)));
 });
+test('ogni personaggio ha un ritratto con autore, licenza e fonte', async () => {
+  const { RITRATTI } = await import('../js/ritratti.js'), { existsSync } = await import('node:fs');
+  for (const x of PERSONAGGI) { const r = RITRATTI[x.name]; assert.ok(r && r[1] && r[2] && r[4].startsWith('https://commons.wikimedia.org/'), x.name); assert.ok(existsSync(new URL(`../img/personaggi/${r[0]}.jpg`, import.meta.url)), x.name); assert.ok(!/^CC BY/.test(r[2]) || r[3].startsWith('https://'), x.name); }
+});

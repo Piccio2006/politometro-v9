@@ -2,7 +2,7 @@
 import { toScale, PARTY_SHRINK } from './engine.js';
 import { AXIS_INFO, PARTIES } from './parties.js';
 import { IDEOLOGIE, PERSONAGGI, ESTERI, SOLO_STUDIO } from './atlante.js';
-import { esc } from './ui.js';
+import { esc, foto } from './ui.js';
 
 const TIPI = [['partito', 'Partiti italiani', PARTIES.map((p) => ({ tipo: 'partito', name: p.name, short: p.id, color: p.color, pos: p.pos, gruppo: 'Italia', info: p.fonte === 'CHES' ? 'Media dei giudizi dei politologi, CHES 2024.' : 'Collocato da noi, con un margine più largo.', quando: '' }))],
   ['ideologia', 'Ideologie', IDEOLOGIE], ['personaggio', 'Personaggi', PERSONAGGI], ['estero', 'Partiti esteri', ESTERI]];
@@ -61,7 +61,7 @@ export function mappa3d(box, utente = null) {
   const avvia = () => { bg.textContent = st.gira ? 'Ferma' : 'Fai ruotare'; draw(); if (st.gira && vis && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
   const racconta = () => {
     const x = st.sel, n = TIPI.filter(([t]) => st.on.has(t)).flatMap(([, , L]) => L).filter((v) => at(v.pos).includes(null)).length;
-    voce.innerHTML = x ? `<b>${esc(x.name)}</b>${x.quando ? ` (${esc(x.quando)})` : ''}. ${esc(x.info)}` : `Trascina per ruotare, tocca un punto per sapere cos’è.${n === 1 ? ' Una voce non compare: per lei uno di questi temi non esiste o non è misurato.' : n ? ` ${n} voci non compaiono: per loro uno di questi temi non esiste o non è misurato.` : ''}`;
+    voce.innerHTML = x ? `${foto(x, 72)}<span><b>${esc(x.name)}</b>${x.quando ? ` (${esc(x.quando)})` : ''}. ${esc(x.info)}</span>` : `Trascina per ruotare, tocca un punto per sapere cos’è.${n === 1 ? ' Una voce non compare: per lei uno di questi temi non esiste o non è misurato.' : n ? ` ${n} voci non compaiono: per loro uno di questi temi non esiste o non è misurato.` : ''}`;
   };
   const vicino = (e) => { const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; let m = null, d = 22; for (const z of hit) { const k = Math.hypot(z.q[0] - x, z.q[1] - y); if (k <= d) { d = k; m = z.x; } } return m; };
   cv.onpointerdown = (e) => { drag = { x: e.clientX, y: e.clientY, m: 0 }; cv.setPointerCapture(e.pointerId); };

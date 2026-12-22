@@ -34,3 +34,4 @@ ITANES 2022 è utilizzabile solo senza scopo di lucro: nessun parametro del test
 - `js/atlante.js`: ideologie e personaggi, collocati a mano sugli 8 temi. Regimi e dittatori si consultano ma non vengono mai proposti come somiglianza.
 - `js/europa.js`: partiti europei, generato da `scripts/partiti_europei.py` con le medie CHES 2024 e la stessa formula dei partiti italiani.
 - `js/mappa3d.js`: mappa 3D in canvas, senza librerie. `atlante.html` è generata da `scripts/pagine.py`.
+- `img/personaggi/`: ritratti da Wikimedia Commons, solo licenze libere. Autori e licenze in `js/ritratti.js` e nella pagina `crediti.html`.

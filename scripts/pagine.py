@@ -80,6 +80,11 @@ page("privacy.html", "Privacy, Politometro", "Quali dati usa il Politometro: le 
 <h2>Immagine da condividere</h2><p>Viene creata sul tuo dispositivo. Contiene le tue posizioni politiche: decidi tu se e a chi mandarla.</p>"""))
 
 page("atlante.html", "Atlante delle ideologie, Politometro", "Ideologie famose e sconosciute, personaggi storici e partiti esteri sugli otto temi del Politometro, con una mappa 3D.", """<div class="fascia rosa"><div class="blocco"><h1 style="font-size:clamp(34px,5.4vw,60px)">L’Atlante</h1><p style="font-size:20px" id="conta"></p><p id="tuo"></p><div class="mappa3d" id="tre-d"></div></div></div>
-<div class="fascia"><div class="blocco"><div class="cerca"><h2>Tutte le voci</h2><label><span class="nascosto">Cerca</span><input type="search" id="cerca" placeholder="Cerca una voce" autocomplete="off"></label><div class="chips" id="tipi"></div></div><p id="nota"></p><div class="gruppi" id="elenco"></div></div></div>
+<div class="fascia"><div class="blocco"><div class="cerca"><h2>Tutte le voci</h2><label><span class="nascosto">Cerca</span><input type="search" id="cerca" placeholder="Cerca una voce" autocomplete="off"></label><div class="chips" id="tipi"></div></div><p id="nota"></p><div class="gruppi" id="elenco"></div><small><a href="crediti.html">Autori e licenze delle immagini</a></small></div></div>
 """)
 p = R / "atlante.html"; p.write_text(p.read_text().replace("</body>", '<script type="module" src="js/atlante-pagina.js"></script>\n</body>'))
+
+RT = json.loads("{" + re.search(r"RITRATTI = \{(.*?),?\n\};", (R / "js/ritratti.js").read_text(), re.S).group(1) + "}")
+import html as H
+righe = "".join(f'<tr><td>{H.escape(n)}</td><td>{H.escape(a)}</td><td>' + (f'<a href="{H.escape(u)}">{H.escape(l)}</a>' if u else H.escape(l)) + f'</td><td><a href="{H.escape(p)}">Originale</a></td></tr>' for n, (_, a, l, u, p) in RT.items())
+page("crediti.html", "Autori delle immagini, Politometro", "Autori e licenze dei ritratti usati nell’Atlante del Politometro.", t("Autori delle immagini", f"""<p>I ritratti vengono da Wikimedia Commons. Li abbiamo ritagliati sul volto e rimpiccioliti. Le versioni ritagliate restano sotto la stessa licenza dell’originale. Gli autori non hanno alcun legame con il Politometro.</p><div class="scorre crediti"><table><thead><tr><th>Personaggio</th><th>Autore</th><th>Licenza</th><th>Fonte</th></tr></thead><tbody>{righe}</tbody></table></div>"""))
