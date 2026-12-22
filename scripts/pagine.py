@@ -67,7 +67,7 @@ page("metodo.html", "Come funziona, Politometro", "Il metodo del Politometro 9: 
 <h2>Prova 3: il calcolo</h2>
 <p>Per essere veloce il test usa un’approssimazione. L’abbiamo confrontata con un calcolo quasi esatto su {SIM["numerico"]["persone"]} persone simulate: lo scarto medio è il {nu(100 * SIM["numerico"]["scarto_media_in_sd"], 1)}% del margine d’errore.</p>
 <h2>Cosa resta da migliorare</h2>
-<ul><li>Il peso di ogni domanda è una nostra stima iniziale. Solo risposte reali possono correggerlo.</li><li>Famiglie politiche e figure storiche sono accostamenti per gioco, non misure.</li><li>I partiti non hanno compilato il questionario.</li></ul>
+<ul><li>Il peso di ogni domanda è una nostra stima iniziale. Solo risposte reali possono correggerlo.</li><li>Ideologie e personaggi dell’Atlante li abbiamo collocati noi: sono accostamenti per gioco, non misure. I partiti europei usano la stessa indagine e la stessa formula di quelli italiani, ma senza il tema “Difesa ed esteri”.</li><li>I partiti non hanno compilato il questionario.</li></ul>
 <h2>Fonti</h2>
 <ul><li>Chapel Hill Expert Survey 2024, chesdata.eu.</li><li>Adattato da ITANES 2022 (Vezzoni e altri, 2023), Release 01, <a href="https://doi.org/10.13130/RD_UNIMI/JV77WR">doi.org/10.13130/RD_UNIMI/JV77WR</a>, usato solo per la verifica e senza scopo di lucro. I dati individuali non sono pubblicati né distribuiti qui.</li><li>Samejima (1969), modello di risposta graduata.</li><li><a href="https://arxiv.org/html/2404.01872v1">Studio sui questionari adattivi per Smartvote</a> (2024).</li><li><a href="https://www.tomlouwerse.nl/publication/2014-louwerse-rosema-actapolitica/">Louwerse e Rosema</a> (2014), su come il metodo di calcolo cambia il consiglio di voto.</li><li>Legge 9 ottobre 2026, n. 180, per la stima dei seggi.</li></ul>""".replace("1,722", "1.722")))
 
@@ -78,3 +78,8 @@ page("privacy.html", "Privacy, Politometro", "Quali dati usa il Politometro: le 
 <h2>Chi ospita il sito</h2><p>Il sito è su GitHub Pages. Come ogni fornitore, GitHub può registrare dati tecnici come l’indirizzo IP per sicurezza. Vede quali pagine apri, non le tue risposte. <a href="https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement">Informativa di GitHub</a>.</p>
 <h2>Invio volontario delle risposte</h2><p>Oggi non è attivo. Se lo attiveremo, sarà sempre facoltativo e questa pagina indicherà prima chi è il titolare dei dati, come contattarlo, per quanto tempo li conserva e come cancellarli.</p>
 <h2>Immagine da condividere</h2><p>Viene creata sul tuo dispositivo. Contiene le tue posizioni politiche: decidi tu se e a chi mandarla.</p>"""))
+
+page("atlante.html", "Atlante delle ideologie, Politometro", "Ideologie famose e sconosciute, personaggi storici e partiti esteri sugli otto temi del Politometro, con una mappa 3D.", """<div class="fascia rosa"><div class="blocco"><h1 style="font-size:clamp(34px,5.4vw,60px)">L’Atlante</h1><p style="font-size:20px" id="conta"></p><p id="tuo"></p><div class="mappa3d" id="tre-d"></div></div></div>
+<div class="fascia"><div class="blocco"><div class="cerca"><h2>Tutte le voci</h2><label><span class="nascosto">Cerca</span><input type="search" id="cerca" placeholder="Cerca una voce" autocomplete="off"></label><div class="chips" id="tipi"></div></div><p id="nota"></p><div class="gruppi" id="elenco"></div></div></div>
+""")
+p = R / "atlante.html"; p.write_text(p.read_text().replace("</body>", '<script type="module" src="js/atlante-pagina.js"></script>\n</body>'))

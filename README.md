@@ -29,3 +29,8 @@ ITANES 2022 è utilizzabile solo senza scopo di lucro: nessun parametro del test
 - Simulazioni: `node scripts/validazione.mjs incerto|ostile|numerico [persone] [seme]`, riassunto con `scripts/riassunto_simulazione.py`.
 - Elettori reali: `node scripts/verifica_itanes.mjs pre.tab docs/verifica-9.1.json` (i dati ITANES non sono nel repository e sono solo per uso non profit).
 - `python3 scripts/pagine.py` rigenera la pagina Metodo con i numeri di `docs/`.
+
+## Atlante e mappa 3D
+- `js/atlante.js`: ideologie e personaggi, collocati a mano sugli 8 temi. Regimi e dittatori si consultano ma non vengono mai proposti come somiglianza.
+- `js/europa.js`: partiti europei, generato da `scripts/partiti_europei.py` con le medie CHES 2024 e la stessa formula dei partiti italiani.
+- `js/mappa3d.js`: mappa 3D in canvas, senza librerie. `atlante.html` è generata da `scripts/pagine.py`.

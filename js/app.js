@@ -1,7 +1,9 @@
 import * as E from './engine.js';
 import { Ensemble } from './ensemble.js';
 import { QUESTIONS } from './questions.js';
-import { PARTIES, PRIOR_CORR, SALIENCE, AXIS_INFO, FAMILIES, FIGURES } from './parties.js';
+import { PARTIES, PRIOR_CORR, SALIENCE, AXIS_INFO } from './parties.js';
+import { IDEOLOGIE, PERSONAGGI, ESTERI, vicini } from './atlante.js';
+import { mappa3d } from './mappa3d.js';
 import { CONFIG } from './config.js';
 import { $, esc, it, croce } from './ui.js';
 
@@ -114,9 +116,13 @@ function how(R, p) {
   };
   box.ontoggle = fill; fill();
 }
+let tre = null;
 function similar(R) {
-  const top = (list, n) => list.map((x) => ({ n: x.name, c: E.closeness(R.post.mean, x.pos.map((v) => (v == null ? null : v * E.PARTY_SHRINK))) })).sort((m, n2) => n2.c - m.c).slice(0, n);
-  $('#famiglie').innerHTML = top(FAMILIES, 3).map((x) => `<li>${x.n}</li>`).join(''); $('#figure').innerHTML = top(FIGURES, 3).map((x) => `<li>${x.n}</li>`).join('');
+  for (const [t, L] of [['ideologia', IDEOLOGIE], ['personaggio', PERSONAGGI], ['estero', ESTERI]]) {
+    const v = vicini(R.post.mean, L, R.focus), far = v.at(-1), li = ({ x, v: n }) => `<li><b>${esc(x.name)}${t === 'estero' ? ` <span>${esc(x.gruppo)}</span>` : ''}</b><em>${n}</em>${t === 'estero' ? '' : `<small>${esc(x.info)}</small>`}</li>`;
+    $('#v-' + t).innerHTML = v.slice(0, 5).map(li).join('') + `<li class="opposto"><b><span>Il più lontano:</span> ${esc(far.x.name)}${t === 'estero' ? ` <span>${esc(far.x.gruppo)}</span>` : ''}</b><em>${far.v}</em></li>`;
+  }
+  if (tre) tre.utente(R.post); else tre = mappa3d($('#tre-d'), R.post);
 }
 $('#partiti').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { S.party = b.dataset.p; save(); results2(); } });
 const results2 = () => { const y = scrollY; results(); scrollTo(0, y); };

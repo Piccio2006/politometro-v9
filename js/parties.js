@@ -63,36 +63,3 @@ export const AXIS_INFO = [
   { id: 'EST', name: 'Difesa ed esteri', neg: 'Disarmo e mediazione', pos: 'Alleanze e deterrenza' },
   { id: 'IST', name: 'Istituzioni', neg: 'Competenze e mediazione', pos: 'Popolo contro élite' },
 ];
-
-/** Famiglie politiche: tipi ideali definiti dagli autori, non dati. */
-export const FAMILIES = [
-  ['Socialismo democratico', [-1.7, -1.2, -0.9, -1.2, -0.4, -1.1, -1.1, 0.2]],
-  ['Socialdemocrazia', [-1.0, -1.0, -0.5, -0.8, -1.2, -0.8, 0.3, -0.6]],
-  ['Ecologismo', [-1.1, -1.4, -1.1, -1.3, -1.0, -1.9, -0.9, -0.2]],
-  ['Liberalismo sociale', [-0.2, -1.4, -1.0, -0.9, -1.5, -0.7, 0.9, -1.0]],
-  ['Liberalismo classico', [1.4, -0.8, -0.9, -0.3, -0.7, 0.4, 1.0, -0.9]],
-  ['Libertarismo', [1.8, -1.2, -1.7, -0.2, 0.6, 0.9, -0.6, 0.6]],
-  ['Cristianesimo sociale', [-0.6, 1.0, 0.1, -0.4, -0.8, -0.3, 0.0, -0.3]],
-  ['Centrismo pragmatico', [0.1, -0.1, 0.1, 0.0, -0.7, 0.0, 0.6, -0.8]],
-  ['Conservatorismo liberale', [1.0, 0.6, 0.7, 0.6, -0.5, 0.6, 1.1, -0.5]],
-  ['Conservatorismo nazionale', [0.6, 1.4, 1.4, 1.5, 0.7, 0.8, 0.6, 0.5]],
-  ['Populismo di sinistra', [-1.4, -0.6, -0.3, -0.3, 0.6, -0.8, -1.4, 1.4]],
-  ['Sovranismo sociale', [-1.0, 0.9, 0.9, 1.3, 1.6, 0.3, -1.2, 1.5]],
-  ['Destra radicale', [0.5, 1.8, 1.8, 1.9, 1.7, 1.3, -0.3, 1.3]],
-].map(([name, pos]) => ({ name, pos }));
-
-/** Accostamenti storici, per gioco: null = asse senza senso per quell'epoca. Nessun dittatore. */
-export const FIGURES = [
-  ['Enrico Berlinguer', [-1.6, -0.6, -0.4, null, -0.8, null, -0.7, -0.4]],
-  ['Aldo Moro', [-0.5, 0.7, -0.2, null, -1.2, null, 0.5, -1.2]],
-  ['Alcide De Gasperi', [0.1, 0.9, 0.2, null, -1.6, null, 1.2, -1.1]],
-  ['Altiero Spinelli', [-0.7, -0.9, -0.8, null, -2.0, null, 0.3, -0.8]],
-  ['Luigi Einaudi', [1.4, 0.1, -0.7, null, -1.3, null, 0.9, -1.2]],
-  ['Marco Pannella', [0.7, -1.9, -1.8, -1.0, -1.5, null, 0.4, 0.7]],
-  ['Bettino Craxi', [0.0, -0.4, 0.5, null, -0.7, null, 0.6, -0.4]],
-  ['Sandro Pertini', [-1.2, -0.8, -0.7, null, -0.9, null, -0.8, 0.1]],
-  ['Tina Anselmi', [-0.8, 0.0, -0.4, null, -1.0, null, 0.1, -0.7]],
-  ['Giorgio Almirante', [0.0, 1.6, 1.8, null, 0.4, null, 1.0, 0.7]],
-  ['Margaret Thatcher', [1.9, 0.7, 1.2, 0.9, 1.1, null, 1.7, -0.2]],
-  ['Olof Palme', [-1.5, -1.3, -0.9, -1.2, -0.2, null, -1.3, -0.5]],
-].map(([name, pos]) => ({ name, pos }));
