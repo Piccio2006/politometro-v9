@@ -2,7 +2,7 @@ name: Aggiorna sondaggi
 on:
   schedule: [{ cron: '17 5,17 * * *' }]
   workflow_dispatch:
-permissions: { contents: write }
+permissions: { contents: write, pages: write }
 concurrency: sondaggi
 jobs:
   aggiorna:
@@ -15,11 +15,16 @@ jobs:
       - run: python3 scripts/aggiorna_sondaggi.py
       - run: npm test
       - name: Pubblica se ci sono novità
+        env: { GH_TOKEN: "${{ github.token }}" }
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/sondaggi.json
-          git diff --cached --quiet || (git commit -m "Aggiorna sondaggi" && git push)
+          if ! git diff --cached --quiet; then
+            git commit -m "Aggiorna sondaggi" && git push
+            gh api -X POST "repos/$GITHUB_REPOSITORY/pages/builds"
+          fi
       - name: Tieni sveglio il database gratuito
         if: always()
-        run: curl -fsS -m 20 -X POST https://wsnwafojfybjnothxqai.supabase.co/rest/v1/rpc/stato -H "apikey: sb_publishable_rL21-mvqGkaCGJ4QOD3Gcg_3a_cq_WY" -H "Content-Type: application/json" -d '{}'
+        run: |
+          curl -fsS -m 20 -X POST https://wsnwafojfybjnothxqai.supabase.co/rest/v1/rpc/stato -H "apikey: sb_publishable_rL21-mvqGkaCGJ4QOD3Gcg_3a_cq_WY" -H "Content-Type: application/json" -d '{}'
