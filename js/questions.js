@@ -5,8 +5,8 @@
  *
  * a = quanto la domanda discrimina; b = posizione sull'asse in cui si è in bilico
  * (scala latente, 0 = centro); sec = eventuale asse secondario.
- * I valori sono stime a priori degli autori: vanno ricalibrati con le risposte reali
- * (scripts/ricalibra.py), non sono parametri stimati su un campione.
+ * I valori sono stime a priori degli autori: vanno ricalibrati con risposte
+ * reali. Non sono parametri stimati su un campione.
  */
 const [ECO, DIR, SIC, IMM, EUR, AMB, EST, IST] = [0, 1, 2, 3, 4, 5, 6, 7];
 const q = (id, axis, key, a, b, text, sec) => ({ id, axis, key, a, b, text, ...(sec ? { sec } : {}) });

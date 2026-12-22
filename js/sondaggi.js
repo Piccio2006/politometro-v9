@@ -5,9 +5,11 @@ import { HOUSES, COALITIONS, simulate } from './seats.js';
 const P = Object.fromEntries(PARTIES.map((p) => [p.id, p])), name = (i) => P[i]?.name || i;
 const CN = { csx: ['Centrosinistra', '#c8102e'], cdx: ['Centrodestra', '#1f4fa3'], fn: ['Futuro Nazionale', '#3a3f47'], az: ['Azione', '#0b7285'] };
 const REG = { 'Aosta Valley': 'Valle d’Aosta', Piedmont: 'Piemonte', Lombardy: 'Lombardia', Tuscany: 'Toscana', Latium: 'Lazio', Lazio: 'Lazio', Apulia: 'Puglia', Sardinia: 'Sardegna', Sicily: 'Sicilia', 'Trentino-Alto Adige/Südtirol': 'Trentino-Alto Adige' };
-const bar = (l, v, max, col, extra = '') => `<div><b>${esc(l)}</b><i><u style="width:${100 * v / max}%;background:${col}"></u></i><em>${it(v)}</em><small>${extra}</small></div>`;
+// se un sondaggio pubblica solo numeri interi, non aggiungiamo decimali finti
+const dec = (vals) => (vals.every((v) => v == null || Number.isInteger(v)) ? 0 : 1);
+const bar = (l, v, max, col, extra = '', d = 1) => `<div><b>${esc(l)}</b><i><u style="width:${100 * v / max}%;background:${col}"></u></i><em>${it(v, d)}</em><small>${extra}</small></div>`;
 const table = (el, head, rows) => ($(el).innerHTML = `<thead><tr>${head.map((h) => `<th>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c) => (c && c.html ? c.html : `<td>${esc(c ?? '–')}</td>`)).join('')}</tr>`).join('')}</tbody>`);
-const n1 = (x) => (x == null ? '–' : it(x));
+const n1 = (x, d = 1) => (x == null ? '–' : it(x, d));
 const mostly = (a) => `${esc(a.istituto)}, ${giorno(a.data, { day: 'numeric', month: 'long', year: 'numeric' })}`;
 
 function silence() { if (!CONFIG.dataVoto) return false; const d = (new Date(CONFIG.dataVoto + 'T23:00') - Date.now()) / 864e5; return d > 0 && d < 16; }
@@ -21,7 +23,7 @@ function draw(D) {
   const seats = () => {
     for (const [id, v] of [['#scenario', sc], ['#camera', ho]]) document.querySelectorAll(id + ' button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.v === v));
     const H = HOUSES[ho], r = simulate(V, COALITIONS[sc], H), cols = Object.keys(r.seats), tot = cols.reduce((s, c) => s + r.seats[c].med, 0), pct = (x) => (x < .01 ? '<1%' : Math.round(x * 100) + '%');
-    $('#barra').innerHTML = ['csx', 'az', 'fn', 'cdx'].filter((c) => r.seats[c]?.med).map((c) => `<div style="flex:${r.seats[c].med} 0 0;background:${CN[c][1]}" title="${CN[c][0]}: ${r.seats[c].med}">${r.seats[c].med > tot * .05 ? r.seats[c].med : ''}</div>`).join('');
+    $('#barra').innerHTML = ['csx', 'az', 'fn', 'cdx'].filter((c) => r.seats[c]?.med).map((c) => `<div style="flex:${r.seats[c].med} 0 0;background:${CN[c][1]}" title="${CN[c][0]}: ${r.seats[c].med}">${r.seats[c].med > tot * (innerWidth < 560 ? .07 : .05) ? r.seats[c].med : ''}</div>`).join('');
     $('#legenda').textContent = cols.map((c) => `${CN[c][0]}${c === 'cdx' && sc === 'fn_cdx' ? ' con Futuro Nazionale' : ''}: ${r.seats[c].med} (da ${r.seats[c].lo} a ${r.seats[c].hi})`).join('. ') + `. Per la maggioranza ne servono ${H.majority}.`;
     $('#numeri').innerHTML = [['Premio al centrosinistra', r.bonus.csx], ['Premio al centrodestra', r.bonus.cdx], ['Nessun premio', r.bonus.nessuno]].map(([l, v]) => `<div><b>${pct(v)}</b>${l}</div>`).join('');
     $('#nota-seggi').textContent = `Se si votasse oggi, su 4.000 simulazioni che fanno variare i voti entro l’errore tipico dei sondaggi (ipotesi: circa 2 punti per un partito al 15%). Valore centrale e intervallo in cui cade 8 volte su 10. Restano fuori gli eletti all’estero${ho === 'senato' ? '; il Senato vero si calcola regione per regione, qui è semplificato' : ''}.`;
@@ -40,16 +42,16 @@ function draw(D) {
     svg.onpointerleave = () => { put(last); out.textContent = base; };
   });
   // leader, governo
-  if (D.leader.length) { const L = D.leader[0], e = Object.entries(L.valori).sort((a, b) => b[1] - a[1]); $('#leader').innerHTML = e.map(([k, v]) => bar(k, v, 60, 'var(--matita)')).join(''); $('#leader-n').textContent = `Giudizi positivi. ${L.istituto}, ${giorno(L.data)}, ${L.campione ?? 'n.d.'} intervistati.`; }
+  if (D.leader.length) { const L = D.leader[0], e = Object.entries(L.valori).sort((a, b) => b[1] - a[1]); $('#leader').innerHTML = e.map(([k, v]) => bar(k, v, 60, 'var(--matita)', '', dec(Object.values(L.valori)))).join(''); $('#leader-n').textContent = `Giudizi positivi. ${L.istituto}, ${giorno(L.data)}, ${L.campione ?? 'n.d.'} intervistati.`; }
   const G = D.governo.slice(0, 5), m = (k) => G.reduce((s, x) => s + x.valori[k], 0) / G.length;
   if (G.length) { $('#governo').innerHTML = bar('Giudizio positivo', m('Approve'), 100, 'var(--matita)') + bar('Giudizio negativo', m('Disapprove'), 100, 'var(--soft)'); $('#governo-n').textContent = `Media degli ultimi ${G.length} sondaggi: ${G.map((x) => x.istituto).filter((x, i, a) => a.indexOf(x) === i).join(', ')}.`; }
   table('#duelli', ['Chi vorresti a Palazzo Chigi?', 'Meloni', 'Sfidante', 'Sondaggio'], D.duelli.map((x) => [`Meloni o ${x.sfidante}`, n1(x.valori.Meloni), n1(x.valori[x.sfidante]), `${x.istituto}, ${giorno(x.data, { month: 'short', year: 'numeric' })}`]));
   const ap = ['FdI', 'PD', 'M5S', 'Lega', 'FI', 'AVS', 'A', 'FN'];
   table('#eta', ['Età', ...ap], D.eta.map((a) => [a.eta, ...ap.map((p) => { const v = a.valori[p]; return { html: `<td${v ? ` style="background:color-mix(in oklab,var(--matita) ${Math.round(v * 1.3)}%,transparent)"` : ''}>${v == null ? '–' : it(v, 0)}</td>` }; })]));
   $('#eta-n').textContent = D.eta.length ? `Fonte: ${[...new Set(D.eta.map((a) => `${a.istituto}, ${giorno(a.data, { month: 'long', year: 'numeric' })}`))].join('; ')}. Ogni fascia conta poche centinaia di persone: guarda le differenze grandi. Il trattino indica un dato non pubblicato da solo.` : '';
-  table('#regioni', ['Regione', 'Centrosin.', 'Centrodes.', 'FN', 'Avanti'], D.regioni.map((r) => { const d = r.valori.CSX - r.valori.CDX; return [REG[r.nome] || r.nome, n1(r.valori.CSX), n1(r.valori.CDX), n1(r.valori.FN), d === 0 ? 'Pari' : `${d > 0 ? 'Csx' : 'Cdx'} +${it(Math.abs(d), 0)}`]; }));
+  const rd = dec(D.regioni.flatMap((r) => [r.valori.CSX, r.valori.CDX, r.valori.FN])); table('#regioni', ['Regione', 'Centrosin.', 'Centrodes.', 'FN', 'Avanti'], D.regioni.map((r) => { const d = r.valori.CSX - r.valori.CDX; return [REG[r.nome] || r.nome, n1(r.valori.CSX, rd), n1(r.valori.CDX, rd), n1(r.valori.FN, rd), d === 0 ? 'Pari' : `${d > 0 ? 'Csx' : 'Cdx'} +${it(Math.abs(d), 0)}`]; }));
   if (D.regioni[0]) $('#regioni-n').textContent = mostly(D.regioni[0]) + '. Campioni regionali piccoli, dati indicativi.';
-  table('#primarie', ['Sondaggio', 'Schlein', 'Conte', 'Salis'], D.primarie.map((x) => [`${x.istituto}, ${giorno(x.data, { day: 'numeric', month: 'short' })}`, n1(x.valori.Schlein), n1(x.valori.Conte), n1(x.valori.Salis)]));
+  table('#primarie', ['Sondaggio', 'Schlein', 'Conte', 'Altri nomi'], D.primarie.map((x) => [`${x.istituto}, ${giorno(x.data, { day: 'numeric', month: 'short' })}`, n1(x.valori.Schlein), n1(x.valori.Conte), Object.entries(x.valori).filter(([k]) => k !== 'Schlein' && k !== 'Conte').sort((a, b) => b[1] - a[1]).map(([k, v]) => `${k} ${it(v)}`).join('; ') || '–']));
   const tp = ['FdI', 'PD', 'M5S', 'Lega', 'FI', 'FN']; table('#tifo', ['Squadra', ...tp, 'Astenuti'], D.tifo.map((t) => [t.nome, ...tp.map((p) => (t.valori[p] == null ? null : it(t.valori[p], 0))), it(t.valori.Abstention, 0)]));
   if (D.tifo[0]) $('#tifo-n').textContent = mostly(D.tifo[0]) + '. Percentuali su tutti gli intervistati, astenuti compresi. Prendilo come curiosità.';
   table('#ultimi', ['Istituto e data', 'Interviste', ...order], D.ultimi.slice(0, 20).map((u) => { const t = `${esc(u.istituto)}, ${giorno(u.data, { day: 'numeric', month: 'short' })}`; return [{ html: `<td>${/^https?:\/\//.test(u.link || '') ? `<a href="${esc(u.link)}" rel="noopener noreferrer">${t}</a>` : t}</td>` }, u.campione?.toLocaleString('it-IT'), ...order.map((p) => n1(u.voti[p]))]; }));
