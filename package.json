@@ -1,0 +1,11 @@
+{
+  "name": "politometro-v9",
+  "version": "9.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test",
+    "sim": "node test/simulazione.mjs",
+    "dev": "python3 -m http.server 4173"
+  }
+}

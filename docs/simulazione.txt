@@ -1,0 +1,5 @@
+casuale 16: r media 0.730 (min 0.66), copertura 80% = 77.8%, partito 1° 31.3% (fiducia media 30.5%), nei primi 3 63.9%
+adattivo 16: r media 0.811 (min 0.76), copertura 80% = 78.7%, partito 1° 35.7% (fiducia media 34.7%), nei primi 3 74.7%
+casuale 32: r media 0.844 (min 0.81), copertura 80% = 77.8%, partito 1° 37.2% (fiducia media 35.7%), nei primi 3 74.8%
+adattivo 32: r media 0.881 (min 0.85), copertura 80% = 79.1%, partito 1° 38.9% (fiducia media 38.0%), nei primi 3 75.3%
+tutte 64: r media 0.923 (min 0.90), copertura 80% = 78.6%, partito 1° 41.8% (fiducia media 40.1%), nei primi 3 80.3%

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://wsnwafojfybjnothxqai.supabase.co; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Politometro</title><meta name="description" content="Il test politico italiano che sceglie le domande in base alle tue risposte e ti dice anche quanto è sicuro del risultato.">
+<meta property="og:title" content="Politometro"><meta property="og:description" content="Il test politico italiano che sceglie le domande in base alle tue risposte e ti dice anche quanto è sicuro del risultato."><meta property="og:type" content="website">
+<meta name="theme-color" content="#f4bfc8"><link rel="icon" href="icona.svg"><link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+<header><a href="./">Politometro</a><nav><a href="./" aria-current=page>Il test</a><a href="sondaggi.html">Sondaggi</a><a href="metodo.html">Metodo</a></nav></header>
+<main>
+<section id="home">
+<div class="fascia rosa"><div class="apre"><div>
+<h1>Scopri dove ti collochi davvero</h1>
+<p>Ogni risposta decide la domanda successiva. Alla fine vedi la tua posizione su otto temi, i partiti più vicini e quanto è sicura la stima.</p>
+<div class="riga"><button class="btn pieno" data-inizia="28">Inizia, 28 domande</button><button class="btn" data-inizia="16">Versione breve, 16</button></div>
+<button class="btn" id="riprendi" hidden></button>
+<small>Gratis e senza iscrizione. Le risposte restano sul tuo dispositivo.</small></div>
+<svg class="foglio" viewBox="0 0 420 480" role="img" aria-label="Esempio di risultato: una scheda con otto temi segnati a matita"><path d="M0 0H420V480H0Z" fill="#fffaf8"/><path d="M0 0H420V46H0Z" fill="#ffd43b"/><path d="M210 0V480" stroke="#1b1947" stroke-opacity=".05" stroke-width="10"/><text x="34" y="30" style="font-weight:800;font-size:18px">Esempio di risultato</text><g id="scheda"></g></svg>
+</div></div>
+<div class="fascia"><div class="tre">
+<div><h3>Domande che si adattano</h3><p>Il test cerca le domande che chiariscono di più la tua posizione, tra 64 disponibili.</p></div>
+<div><h3>Il margine è in vista</h3><p>Accanto a ogni posizione c’è una fascia: più è larga, meno la stima è sicura.</p></div>
+<div><h3>Anche i partiti nuovi</h3><p>Dodici partiti, compreso Futuro Nazionale. La maggior parte è collocata da politologi, non da noi.</p></div>
+</div></div>
+</section>
+<section id="test" class="fascia" hidden><div>
+<div class="testa"><span id="passo"></span><span id="tema"></span></div><div class="avanza"><i id="barra"></i></div>
+<div class="quesito"><h2 id="domanda" tabindex="-1" aria-live="polite"></h2><div id="risposte"></div></div>
+<div class="riga" style="justify-content:space-between"><button class="lieve" id="indietro">Torna indietro</button><button class="lieve" id="nonso">Non so, salta</button></div>
+</div></section>
+<section id="esito" hidden>
+<div class="fascia rosa"><div class="due"><div class="blocco"><h1 id="titolo" style="font-size:clamp(34px,5vw,56px)"></h1><p id="sintesi"></p><div id="avvisi"></div>
+<h3>Quali temi contano di più per te?</h3><p>Scegline fino a tre: la classifica si aggiorna.</p><div class="chips" id="temi"></div>
+<div class="riga"><button class="btn pieno" id="altre"></button><button class="btn" id="immagine">Condividi l’immagine</button></div></div>
+<div class="blocco"><h2>100 punti di affinità</h2><p>Divisi fra i partiti in base alle tue idee. Non è una previsione di voto.</p><div id="partiti"></div><p id="aree"></p>
+<label class="spunta"><input type="checkbox" id="consondaggi"><span>Tieni conto dei sondaggi<br><small>A parità di idee, dà più peso ai partiti più votati oggi.</small></span></label></div></div></div>
+<div class="fascia"><div class="blocco"><div class="riga" style="justify-content:space-between"><h2>I tuoi otto temi</h2><label>Confronta con <select id="scelta"></select></label></div><p>La croce sei tu, la fascia è il margine della stima (8 volte su 10), il pallino è l’elettore tipico del partito scelto.</p><ul id="assi"></ul></div></div>
+<div class="fascia rosa"><div class="due"><div class="blocco"><h2>La mappa</h2><p>L’economia va da sinistra a destra. In verticale c’è la media di diritti, ordine e immigrazione.</p><div style="background:var(--carta);border-radius:4px;padding:8px" id="mappa"></div></div>
+<div class="blocco"><h2>Ti somigliano</h2><h3>Famiglie politiche</h3><ul id="famiglie" class="elenco" style="margin:0"></ul><h3>Figure storiche</h3><ul id="figure" class="elenco" style="margin:0"></ul><small>Accostamenti per gioco, scelti da noi. Per le figure storiche mancano i temi che ai loro tempi non esistevano.</small></div></div></div>
+<div class="fascia"><div class="blocco"><h2 id="perche-t"></h2><div class="due" id="perche"></div><small>Le risposte del partito sono ricavate dalla sua posizione generale, non da un questionario compilato dal partito.</small><small id="nota-p"></small></div></div>
+<div class="fascia rosa" id="dona" hidden><div class="blocco"><h2>Aiutaci a rendere il test più preciso</h2><p>Puoi inviarci le tue risposte, senza nome né email. Servono a correggere il peso delle domande. Le opinioni politiche sono dati sensibili: decidi tu, e puoi cancellarle quando vuoi.</p>
+<form><label>Oggi voterei <select name="voto"><option value="">Preferisco non dirlo</option><option value="FdI">Fratelli d'Italia</option><option value="PD">Partito Democratico</option><option value="M5S">Movimento 5 Stelle</option><option value="Lega">Lega</option><option value="FI">Forza Italia</option><option value="FN">Futuro Nazionale</option><option value="AVS">Alleanza Verdi e Sinistra</option><option value="A">Azione</option><option value="IV">Italia Viva</option><option value="+E">+Europa</option><option value="NM">Noi Moderati</option><option value="PLD">Partito Liberaldemocratico</option><option value="altro">Un altro partito</option><option value="astenuto">Non voterei</option></select></label><label>Età <select name="eta"><option value="">Preferisco non dirlo</option><option>18-24</option><option>25-34</option><option>35-44</option><option>45-54</option><option>55-64</option><option>65+</option></select></label>
+<label class="spunta"><input type="checkbox" name="ok" required><span>Ho almeno 18 anni e acconsento all’uso delle mie risposte come descritto nella <a href="privacy.html">pagina privacy</a>.</span></label><button class="btn pieno">Invia le mie risposte</button><output></output></form></div></div>
+<div class="fascia"><div class="riga"><button class="lieve" id="cancella">Cancella le risposte da questo dispositivo e ricomincia</button></div></div>
+</section></main>
+<footer><p>Politometro 9 è un progetto indipendente. Non è legato a partiti, candidati o istituti di sondaggio.</p><p><a href="metodo.html">Come funziona</a> · <a href="privacy.html">Privacy</a></p></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

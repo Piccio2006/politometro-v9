@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="it">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self' https://wsnwafojfybjnothxqai.supabase.co; base-uri 'none'; form-action 'self'">
+<meta name="referrer" content="no-referrer">
+<title>Sondaggi politici, Politometro</title><meta name="description" content="Media dei sondaggi politici italiani, stima dei seggi con la nuova legge elettorale, fiducia nei leader e voto per età.">
+<meta property="og:title" content="Sondaggi politici, Politometro"><meta property="og:description" content="Media dei sondaggi politici italiani, stima dei seggi con la nuova legge elettorale, fiducia nei leader e voto per età."><meta property="og:type" content="website">
+<meta name="theme-color" content="#f4bfc8"><link rel="icon" href="icona.svg"><link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+<header><a href="./">Politometro</a><nav><a href="./">Il test</a><a href="sondaggi.html" aria-current=page>Sondaggi</a><a href="metodo.html">Metodo</a></nav></header>
+<main>
+<div class="fascia rosa"><div class="blocco"><h1 id="titolo" style="font-size:clamp(34px,5.4vw,60px)">Sondaggi</h1><p id="sotto">Carico i dati…</p><div class="media" id="media"></div></div></div>
+<div id="resto" hidden>
+<div class="fascia"><div class="blocco"><h2>Chi avrebbe i seggi</h2><p>Con la nuova legge, chi arriva primo e supera il 42% prende un premio. Per questo pochi decimali cambiano tutto.</p>
+<div class="riga"><div class="chips" id="scenario"><button data-v="separati">Futuro Nazionale da solo</button><button data-v="fn_cdx">Futuro Nazionale nel centrodestra</button></div><div class="chips" id="camera"><button data-v="camera">Camera</button><button data-v="senato">Senato</button></div></div>
+<div class="emiciclo" id="barra"></div><p id="legenda"></p><div class="numeri" id="numeri"></div><small id="nota-seggi"></small></div></div>
+<div class="fascia rosa"><div class="blocco"><h2>Un anno di voto</h2><p>Ogni riquadro copre lo stesso intervallo di 10 punti. Passa sopra per leggere i valori.</p><div class="multipli" id="andamento"></div></div></div>
+<div class="fascia"><div class="due"><div class="blocco"><h2>Fiducia nei leader</h2><div class="media" id="leader"></div><small id="leader-n"></small></div><div class="blocco"><h2>Il governo</h2><div class="media" id="governo"></div><small id="governo-n"></small><h2>Testa a testa</h2><div class="scorre"><table id="duelli"></table></div></div></div></div>
+<div class="fascia rosa"><div class="blocco"><h2>Il voto cambia con l’età</h2><div class="scorre"><table id="eta"></table></div><small id="eta-n"></small></div></div>
+<div class="fascia"><div class="due"><div class="blocco"><h2>Regione per regione</h2><div class="scorre"><table id="regioni"></table></div><small id="regioni-n"></small></div><div class="blocco"><h2>Primarie del centrosinistra</h2><div class="scorre"><table id="primarie"></table></div><h2>Il voto dei tifosi</h2><div class="scorre"><table id="tifo"></table></div><small id="tifo-n"></small></div></div></div>
+<div class="fascia rosa"><div class="blocco"><h2>Gli ultimi sondaggi</h2><div class="scorre"><table id="ultimi"></table></div><small>Per la nota completa di ogni sondaggio apri il collegamento o cercalo su <a href="https://www.sondaggipoliticoelettorali.it" rel="noopener">sondaggipoliticoelettorali.it</a>.</small></div></div>
+<div class="fascia"><div class="testo"><h2>Come facciamo la media</h2><p>I sondaggi recenti e con più intervistati pesano di più. Un istituto che pubblica spesso non può dominare la media. Se un istituto dà sempre qualche decimale in più o in meno a un partito, lo correggiamo.</p><p id="fonte"></p></div></div>
+</div></main>
+<footer><p>Politometro 9 è un progetto indipendente. Non è legato a partiti, candidati o istituti di sondaggio.</p><p><a href="metodo.html">Come funziona</a> · <a href="privacy.html">Privacy</a></p></footer>
+<script type="module" src="js/sondaggi.js"></script>
+</body>
+</html>
