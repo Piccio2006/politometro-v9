@@ -1,7 +1,7 @@
 /** Mappa 3D: tre temi a scelta, punti che ruotano, la croce sei tu. Solo canvas, nessuna libreria. */
 import { toScale, PARTY_SHRINK } from './engine.js';
 import { AXIS_INFO, PARTIES } from './parties.js';
-import { IDEOLOGIE, PERSONAGGI, ESTERI } from './atlante.js';
+import { IDEOLOGIE, PERSONAGGI, ESTERI, SOLO_STUDIO } from './atlante.js';
 import { esc } from './ui.js';
 
 const TIPI = [['partito', 'Partiti italiani', PARTIES.map((p) => ({ tipo: 'partito', name: p.name, short: p.id, color: p.color, pos: p.pos, gruppo: 'Italia', info: p.fonte === 'CHES' ? 'Media dei giudizi dei politologi, CHES 2024.' : 'Collocato da noi, con un margine più largo.', quando: '' }))],
@@ -55,7 +55,7 @@ export function mappa3d(box, utente = null) {
     }
     const s = pts.find((z) => z.x === st.sel); if (s) testo(s.x.name, s.q[0] + 13, s.q[1] + 5, c.ink, 800, 15, true);
     const nomi = W < 500 ? 14 : 34;
-    [...pts].sort((a, b) => (b.x.tipo === 'partito') - (a.x.tipo === 'partito') || a.d - b.d).slice(0, nomi).forEach((z) => z !== s && testo(z.x.short || z.x.name, z.q[0] + 10, z.q[1] + 5, c.ink, 600, 13));
+    pts.filter((z) => !SOLO_STUDIO.has(z.x.gruppo)).sort((a, b) => (b.x.tipo === 'partito') - (a.x.tipo === 'partito') || a.d - b.d).slice(0, nomi).forEach((z) => z !== s && testo(z.x.short || z.x.name, z.q[0] + 10, z.q[1] + 5, c.ink, 600, 13));
   }
   const loop = (t) => { raf = 0; if (st.gira && vis && !drag) { st.yaw += Math.min(50, t - last) * .00022; last = t; draw(); raf = requestAnimationFrame(loop); } };
   const avvia = () => { bg.textContent = st.gira ? 'Ferma' : 'Fai ruotare'; draw(); if (st.gira && vis && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } };
